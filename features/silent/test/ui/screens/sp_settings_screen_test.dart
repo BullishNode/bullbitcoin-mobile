@@ -137,6 +137,28 @@ void main() {
     expect(find.byType(BullSettingsEntryItem), findsNWidgets(8));
   });
 
+  testWidgets('minimum scan amount opens a dialog that saves', (tester) async {
+    when(() => settingsCubit.saveMinScanAmount(any())).thenAnswer((_) async {});
+    await tester.pumpWidget(
+      _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
+    );
+    await tester.pump();
+
+    await tester.ensureVisible(find.text('Minimum scan amount'));
+    await tester.tap(find.text('Minimum scan amount'));
+    await tester.pumpAndSettle();
+    final input = find.descendant(
+      of: find.byType(Dialog),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(input, '5000');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    verify(() => settingsCubit.saveMinScanAmount(5000)).called(1);
+  });
+
   testWidgets('network is read-only after wallet creation', (tester) async {
     await tester.pumpWidget(
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
