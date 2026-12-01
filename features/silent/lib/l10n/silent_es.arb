@@ -122,7 +122,6 @@
   "silentSaveBackendConfigContent": "La billetera se conectará a los servidores seleccionados. Se conservarán el progreso del escaneo y las direcciones de recepción.",
   "silentMinScanAmount": "Importe mínimo de escaneo",
   "silentMinScanAmountValue": "{amount} sats",
-  "silentMinScanAmountTradeoff": "Un mínimo menor incluye pagos más pequeños, pero puede ralentizar el escaneo. Un mínimo mayor puede omitir pagos por debajo de ese importe.",
   "silentMinScanAmountRescan": "Para buscar pagos anteriores con un mínimo menor, borra el estado del escaneo y vuelve a escanear desde antes de esos pagos.",
   "silentSaveBackendConfigButton": "Guardar configuración del servidor",
   "silentWalletManagement": "Gestión de la billetera",
@@ -173,5 +172,6 @@
   "silentWalletScanUpToDate": "Escaneo al día",
   "silentWalletScanBehind": "Escaneo atrasado",
   "silentWalletScanRequired": "Escaneo necesario",
-  "silentWalletScanUnknown": "Estado del escaneo desconocido"
+  "silentWalletScanUnknown": "Estado del escaneo desconocido",
+  "silentMinScanAmountConfirm": "Los importes más bajos te permiten recibir pagos de bitcoin muy pequeños (dust), pero el escaneo tardará más. Los importes más altos hacen que tu billetera escanee la blockchain más rápido, pero no podrás recibir importes inferiores."
 }

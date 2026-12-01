@@ -338,8 +338,6 @@ Future<void> _editMinScanAmount(BuildContext context, int currentAmount) async {
                 ),
               ),
               const Gap(8),
-              Text(loc.silentMinScanAmountTradeoff),
-              const Gap(8),
               Text(loc.silentMinScanAmountRescan),
               const Gap(16),
               Semantics(
@@ -372,7 +370,18 @@ Future<void> _editMinScanAmount(BuildContext context, int currentAmount) async {
                               parsed > SpConfig.maxMinScanAmountSat ||
                               parsed == currentAmount
                           ? null
-                          : () => Navigator.of(context).pop(parsed),
+                          : () async {
+                              final confirmed = await BullConfirmDialog.show(
+                                context,
+                                title: loc.silentMinScanAmount,
+                                message: loc.silentMinScanAmountConfirm,
+                                confirmLabel: loc.save,
+                                cancelLabel: loc.cancel,
+                              );
+                              if (confirmed && context.mounted) {
+                                Navigator.of(context).pop(parsed);
+                              }
+                            },
                     ),
                   ),
                 ],

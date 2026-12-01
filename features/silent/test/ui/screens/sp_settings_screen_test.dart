@@ -9,7 +9,8 @@ import 'package:silent/src/presentation/sp_state.dart';
 import 'package:silent/src/ui/sp_router.dart';
 import 'package:primitives/primitives.dart';
 import 'package:silent/src/ui/screens/sp_settings_screen.dart';
-import 'package:bull_ui/bull_ui.dart' show BullDropdown, BullSettingsEntryItem;
+import 'package:bull_ui/bull_ui.dart'
+    show BullConfirmDialog, BullDropdown, BullSettingsEntryItem;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,7 +138,9 @@ void main() {
     expect(find.byType(BullSettingsEntryItem), findsNWidgets(8));
   });
 
-  testWidgets('minimum scan amount opens a dialog that saves', (tester) async {
+  testWidgets('a new minimum scan amount saves only once confirmed', (
+    tester,
+  ) async {
     when(() => settingsCubit.saveMinScanAmount(any())).thenAnswer((_) async {});
     await tester.pumpWidget(
       _buildPage(spCubit: spCubit, settingsCubit: settingsCubit),
@@ -153,9 +156,30 @@ void main() {
     );
     await tester.enterText(input, '5000');
     await tester.pump();
+    final confirmation = find.text(
+      'Lower amounts let you receive very small Bitcoin payments (dust) but '
+      'will take longer. Larger amounts make your wallet scan the blockchain '
+      "faster but you won't be able to receive amounts below that.",
+    );
+    Finder inConfirm(String label) => find.descendant(
+      of: find.byType(BullConfirmDialog),
+      matching: find.text(label),
+    );
+
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
+    expect(confirmation, findsOneWidget);
+    await tester.tap(inConfirm('Cancel'));
+    await tester.pumpAndSettle();
+    expect(confirmation, findsNothing);
+    expect(tester.widget<TextField>(input).controller?.text, '5000');
+    verifyNever(() => settingsCubit.saveMinScanAmount(any()));
 
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(inConfirm('Save'));
+    await tester.pumpAndSettle();
+    expect(find.byType(Dialog), findsNothing);
     verify(() => settingsCubit.saveMinScanAmount(5000)).called(1);
   });
 
